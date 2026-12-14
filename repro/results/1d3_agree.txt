@@ -1,0 +1,2 @@
+{"model": "pacman-gpu-mine", "data": "data/v1/val", "target": "values", "n": 1000, "acc": 0.523, "acc_decisive": 0.5436, "n_decisive": 493, "ce": 1.0837, "latency_p50_ms": 296, "latency_p90_ms": 321}
+{"model": "pacman-gpu-author", "data": "data/v1/val", "target": "values", "n": 1000, "acc": 0.529, "acc_decisive": 0.5558, "n_decisive": 493, "ce": 1.0887, "latency_p50_ms": 314, "latency_p90_ms": 342}
