@@ -1,3 +1,4 @@
+
 """LoRA fine-tune a small decision model on oracle-labeled Pac-Man states.
 
   CUDA_VISIBLE_DEVICES=1 python training/train.py --data data/sft --out runs/ft_v1
@@ -115,9 +116,11 @@ def main():
     ap.add_argument("--eval-every", type=int, default=200)
     ap.add_argument("--val-limit", type=int, default=2000)
     ap.add_argument("--train-limit", type=int, default=None)
+    ap.add_argument("--init-seed", type=int, default=3407, help="seed for LoRA initialization")
+    ap.add_argument("--data-seed", type=int, default=0, help="seed for torch and the training data order")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    torch.manual_seed(0)
+    torch.manual_seed(args.data_seed)
     device = "cuda"
 
     model, tok = FastLanguageModel.from_pretrained(model_name=args.base, max_seq_length=args.max_len, load_in_4bit=False, load_in_16bit=True, full_finetuning=False)
@@ -132,7 +135,7 @@ def main():
     targets = [t for t in TARGETS if t in present]
     print("LoRA targets:", targets, flush=True)
     model = FastLanguageModel.get_peft_model(model, r=args.rank, lora_alpha=args.alpha, lora_dropout=0, target_modules=targets,
-                                             bias="none", use_gradient_checkpointing="unsloth", random_state=3407, max_seq_length=args.max_len)
+                                             bias="none", use_gradient_checkpointing="unsloth", random_state=args.init_seed, max_seq_length=args.max_len)
     lm_weight = model.get_output_embeddings().weight
 
     train = read_jsonl(os.path.join(args.data, "train.jsonl"), args.train_limit)
@@ -162,7 +165,7 @@ def main():
     warmup = max(1, int(0.03 * steps))
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / warmup) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps))))
     order = list(range(len(train)))
-    rng = random.Random(0)
+    rng = random.Random(args.data_seed)
     model.train()
     t0 = time.time()
     pos = len(order)

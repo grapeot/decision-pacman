@@ -73,6 +73,7 @@ def main():
     ap.add_argument("--max-steps", type=int, default=0, help="stop early but keep the full schedule")
     ap.add_argument("--overfit", type=int, default=0, help="sanity check: train and evaluate on only the first N train rows")
     ap.add_argument("--seed", type=int, default=3407)
+    ap.add_argument("--data-seed", type=int, default=0, help="seed for the training data order")
     args = ap.parse_args()
     assert args.batch % args.micro_batch == 0, "batch must be a multiple of micro-batch"
 
@@ -120,7 +121,7 @@ def main():
 
     run_eval(0)
     model.train()
-    stream = batch_indices(len(train_rows), args.batch, 0)
+    stream = batch_indices(len(train_rows), args.batch, args.data_seed)
     last_step = steps
     if args.max_steps:
         last_step = min(steps, args.max_steps)
